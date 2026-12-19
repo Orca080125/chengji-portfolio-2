@@ -57,6 +57,7 @@
   const topButton = document.getElementById('toTop');
   const sections = [...document.querySelectorAll('section[id]')];
   const links = [...document.querySelectorAll('.nav-links a')];
+  const menu = document.getElementById('navLinks');
   // Sample the actual section beneath the glass, including its vertical gradient.
   // No screenshot, duplicated page, or animation loop is needed: scroll already uses rAF.
   const surfaceCache = new Map();
@@ -120,6 +121,11 @@
     }
     links.forEach(link => {
       const active = link.hash === '#' + current;
+      if (active && !link.classList.contains('active') && menu.scrollWidth > menu.clientWidth) {
+        // Only scroll the directory, leaving the page at the selected section.
+        const left = link.offsetLeft - (menu.clientWidth - link.offsetWidth) / 2;
+        menu.scrollTo({ left, behavior: animated() ? 'smooth' : 'auto' });
+      }
       link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -143,7 +149,6 @@
   });
 
   const toggle = document.getElementById('navToggle');
-  const menu = document.getElementById('navLinks');
   function setMenu(open, returnFocus = false) {
     menu.classList.toggle('open', open);
     toggle.classList.toggle('open', open);
